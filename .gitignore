@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Real environment files (keep sanitized .env.example files)
+.env
+.env.*
+!.env.example
+!*.env.example
+
+# Build output
+dist/
+build/
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local runtime uploads
+server/uploads/
+
+# Caches and temporary files
+.cache/
+.vite/
+.tmp/
+*.tmp
+*.bak
+.screenshots/
+
+# Local database files
+*.sqlite
+*.sqlite3
+data/db/
+
+# AI assistant and editor configuration
+.commandcode/
+.freebuff/
+.claude/
+.cursor/
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
