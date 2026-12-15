@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Light is warm paper + near-black ink. Dark is deep forest charcoal with the
+   same lime accent, so Book Arena keeps one recognisable identity in both modes.
+--------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    --canvas: 247 247 244;
+    --surface: 255 255 255;
+    --elevated: 255 255 255;
+    --ink: 11 13 12;
+    --ink-soft: 95 101 96;
+    --line: 230 231 228;
+    --success: 21 122 74;
+    --warning: 168 100 0;
+    --error: 192 57 43;
+    --info: 43 92 230;
+    /* Focus ring: pine on paper reads clearly without the lime glare that a
+       bright accent produces on white. Dark mode flips it to the brand lime. */
+    --focus: 14 31 23;
+
+    /* Shadows are tokens too: dark surfaces need a tighter, deeper shadow
+       than light ones, otherwise cards either vanish or gain a black halo. */
+    --shadow-card: 0 2px 12px rgb(11 13 12 / 0.05);
+    --shadow-soft: 0 16px 40px rgb(11 13 12 / 0.08);
+    --shadow-lift: 0 24px 60px rgb(11 13 12 / 0.16);
+  }
+
+  .dark {
+    --canvas: 10 13 12;
+    --surface: 20 25 22;
+    --elevated: 30 36 32;
+    --ink: 240 243 240;
+    --ink-soft: 162 172 164;
+    --line: 46 54 49;
+    --success: 52 211 153;
+    --warning: 251 191 36;
+    --error: 248 113 113;
+    --info: 96 165 250;
+    --focus: 205 245 100;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-soft: 0 14px 34px rgb(0 0 0 / 0.45);
+    --shadow-lift: 0 18px 44px rgb(0 0 0 / 0.55);
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    /* A page that grows past the viewport must not steal 10px of width from
+       every layout on screen. Reserving the scrollbar's space keeps the
+       viewport width identical before and after content appears. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    /* Text colour and weight stay identical between themes; only the tokens
+       change, so switching never leaves a half-styled surface behind. */
+  }
+
+  ::selection {
+    background: #cdf564;
+    color: #0b0d0c;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+
+  /* One focus treatment for every interactive element, so nothing relies on a
+     component remembering to add a ring. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Keyboard focus is the only thing that should move the page: pointer users
+     get the hover states instead. */
+  :where(button, [role='button']):active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Slim, theme-aware scrollbar so dark mode feels finished. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--canvas));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--line));
+    border: 3px solid rgb(var(--canvas));
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--ink-soft) / 0.55);
+  }
+
+  /* Keep native pickers in sync with the active theme. */
+  input,
+  select,
+  textarea {
+    color-scheme: inherit;
+  }
+
+  /* Placeholders sit on both light and dark surfaces, so they get one
+     theme-aware colour instead of a hardcoded low-opacity grey. */
+  ::placeholder {
+    color: rgb(var(--ink-soft) / 0.8);
+    opacity: 1;
+  }
+
+  /* Native date/time picker glyphs follow color-scheme, but the calendar
+     indicator still needs a nudge to stay visible on dark surfaces. */
+  .dark input[type='date']::-webkit-calendar-picker-indicator,
+  .dark input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.4);
+    opacity: 0.7;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-surface shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink text-canvas hover:bg-ink/90;
+  }
+
+  .btn-accent {
+    @apply btn bg-lime text-[#0B0D0C] hover:bg-lime-soft;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink hover:border-ink/25 hover:bg-canvas;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-soft hover:bg-surface hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply btn border border-error/20 bg-error/5 text-error hover:bg-error/10;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-soft;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-line/70;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft;
+  }
+
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-lime-dark focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  }
+}
+
+/* Step transitions in the registration wizard: a short fade-and-rise that never
+   changes the height of the content it introduces. */
+@keyframes wizard-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wizard-step {
+  animation: wizard-step-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
