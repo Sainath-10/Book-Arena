@@ -35,12 +35,21 @@ app.use(
   })
 );
 
-app.use(
-  cors({
-    origin: env.clientUrl,
-    credentials: true,
-  })
-);
+function getAllowedOrigins() {
+  const origins = new Set(
+    env.clientUrl
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+  );
+  if (process.env.VERCEL_URL) {
+    origins.add(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  return origins;
+}
 
 /**
  * CSRF defence for cookie-based auth. Browsers attach Origin to every
@@ -49,7 +58,7 @@ app.use(
 function isAllowedOrigin(origin) {
   try {
     const url = new URL(origin);
-    if (url.origin === env.clientUrl) return true;
+    if (getAllowedOrigins().has(url.origin)) return true;
     if (!env.isProduction) {
       return url.hostname === 'localhost' || url.hostname === '127.0.0.1';
     }
@@ -58,6 +67,18 @@ function isAllowedOrigin(origin) {
     return false;
   }
 }
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || isAllowedOrigin(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS'));
+    },
+    credentials: true,
+  })
+);
 
 app.use((req, res, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();

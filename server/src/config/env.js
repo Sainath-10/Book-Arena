@@ -32,6 +32,10 @@ function resolveTrustProxy() {
   return Number.isInteger(hops) && hops >= 0 ? hops : false;
 }
 
+const defaultClientUrl = process.env.VERCEL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'localhost:5173'}`
+  : 'http://localhost:5173';
+
 export const env = {
   nodeEnv,
   isProduction,
@@ -43,7 +47,7 @@ export const env = {
   // long-lived session.
   accessTokenTtl: process.env.JWT_ACCESS_TTL || '15m',
   refreshTokenDays: Number(process.env.JWT_REFRESH_TTL_DAYS || 7),
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: process.env.CLIENT_URL || defaultClientUrl,
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',

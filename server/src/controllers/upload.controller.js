@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { v2 as cloudinary } from 'cloudinary';
@@ -8,7 +9,9 @@ import AppError from '../utils/AppError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-export const uploadsDir = path.resolve(currentDir, '../../uploads');
+export const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'bookarena-uploads')
+  : path.resolve(currentDir, '../../uploads');
 
 if (hasCloudinary) {
   cloudinary.config({
